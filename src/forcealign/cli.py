@@ -22,18 +22,13 @@ def main() -> int:
     p.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
     args = p.parse_args()
 
-    words = [
-        w
-        for w in Path(args.words_file).read_text(encoding='utf-8').split('\n')
-        if w.strip()
-    ]
+    words = [w for w in Path(args.words_file).read_text(encoding='utf-8').split('\n') if w.strip()]
     intro = args.intro.split() if args.intro else None
     timings = align_words(args.audio, words, intro_words=intro, device=args.device)
 
     payload = {
         'timings': [
-            {'word': t.word, 'start': t.start, 'end': t.end, 'score': t.score}
-            for t in timings
+            {'word': t.word, 'start': t.start, 'end': t.end, 'score': t.score} for t in timings
         ]
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2)
