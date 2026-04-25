@@ -1,7 +1,8 @@
-# forcealign
+# isma
 
-Forced alignment library + CLI: take known text + audio, produce per-word
-timestamps. Works for any language uroman covers (1100+).
+`isma` (اسمع, "listen!"). Forced alignment library + CLI: take known text +
+audio, produce per-word timestamps. Works for any language uroman covers
+(1100+).
 
 ## Why this exists
 
@@ -43,7 +44,7 @@ rate is 100% by construction.
 
 ## Status
 
-Draft. The core alignment logic is in `align.py`, ported from a working
-implementation in `~/personal/mqamt/scripts/align_forced.py` that achieves
-100% alignment on Arabic recitation of al-Hariri's maqamat (verified across
-20+ recordings, 5-15 min each, 500-1400 words per recording).
+Draft. The core alignment logic is in `src/isma/aligner.py`, ported from a
+working implementation in `~/personal/mqamt/scripts/align_forced.py` that
+achieves 100% alignment on Arabic recitation of al-Hariri's maqamat (verified
+across 20+ recordings, 5-15 min each, 500-1400 words per recording).

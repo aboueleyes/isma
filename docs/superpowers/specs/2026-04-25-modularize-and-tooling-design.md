@@ -1,4 +1,4 @@
-# Modularize forcealign + add uv/ruff/ty/pytest tooling
+# Modularize isma + add uv/ruff/ty/pytest tooling
 
 Date: 2026-04-25
 Status: Approved (pending implementation plan)
@@ -8,7 +8,7 @@ Status: Approved (pending implementation plan)
 Take the current single-file `align.py` (~150 LOC) and turn it into a properly
 packaged Python project with a modern Astral-aligned toolchain. Concretely:
 
-1. Modularize into `src/forcealign/` with five focused modules.
+1. Modularize into `src/isma/` with five focused modules.
 2. Adopt uv for environment + dependency management.
 3. Add ruff (lint + format), ty (type-check), pytest (tests).
 4. Add pre-commit hooks and a GitHub Actions CI workflow.
@@ -40,7 +40,7 @@ we want:
 ## Repository layout
 
 ```
-forcealign/
+isma/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── .pre-commit-config.yaml
@@ -49,7 +49,7 @@ forcealign/
 ├── pyproject.toml               (uv-managed; ruff/ty/pytest config inline)
 ├── uv.lock                      (committed)
 ├── src/
-│   └── forcealign/
+│   └── isma/
 │       ├── __init__.py
 │       ├── types.py
 │       ├── romanize.py
@@ -65,7 +65,7 @@ forcealign/
 ```
 
 `align.py` is deleted. The CLI is exposed via `[project.scripts]` as
-`forcealign = "forcealign.cli:main"`.
+`isma = "isma.cli:main"`.
 
 The dependency graph is acyclic:
 
@@ -76,12 +76,12 @@ __init__  ->  { aligner, types }
 
 ## Module responsibilities
 
-### `forcealign/types.py`
+### `isma/types.py`
 
 `WordTiming` dataclass. Frozen for safety (immutable result type). No imports
 beyond `dataclasses`. Importable without paying torch/uroman startup cost.
 
-### `forcealign/romanize.py`
+### `isma/romanize.py`
 
 ```python
 def romanize(words: list[str]) -> list[str]: ...
@@ -91,7 +91,7 @@ Wraps `uroman.Uroman`. Lazily instantiates a single `Uroman()` at module level
 on first call (cached, so the CLI does not pay it twice). Pure function: same
 input -> same output, no side effects.
 
-### `forcealign/audio.py`
+### `isma/audio.py`
 
 ```python
 def load_mono(path: Path, target_sr: int) -> torch.Tensor: ...
@@ -100,7 +100,7 @@ def load_mono(path: Path, target_sr: int) -> torch.Tensor: ...
 Loads via `torchaudio.load`, resamples to `target_sr` if needed, mixes to mono
 if multi-channel. Same logic as today's `_load_audio`, made public.
 
-### `forcealign/aligner.py`
+### `isma/aligner.py`
 
 ```python
 def align_words(
@@ -118,16 +118,16 @@ import, model/tokenizer/aligner setup, frame->seconds math) lives here.
 
 Signature is identical to the current `align_words`.
 
-### `forcealign/cli.py`
+### `isma/cli.py`
 
 ```python
 def main() -> int: ...
 ```
 
 argparse + JSON output. Identical UX to the current `_cli`. Bound to the
-`forcealign` console script.
+`isma` console script.
 
-### `forcealign/__init__.py`
+### `isma/__init__.py`
 
 ```python
 from .types import WordTiming
@@ -145,7 +145,7 @@ the three things that need their own files: `.pre-commit-config.yaml`,
 
 ```toml
 [project]
-name = "forcealign"
+name = "isma"
 version = "0.1.0"
 description = "Forced alignment of text to audio (1100+ languages via MMS_FA + uroman)."
 readme = "README.md"
@@ -159,14 +159,14 @@ dependencies = [
 ]
 
 [project.scripts]
-forcealign = "forcealign.cli:main"
+isma = "isma.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/forcealign"]
+packages = ["src/isma"]
 
 [dependency-groups]
 dev = [
@@ -266,7 +266,7 @@ floor honest; a matrix can be added later if needed.
 
 ### Created
 
-- `src/forcealign/{__init__.py, types.py, romanize.py, audio.py, aligner.py, cli.py}`
+- `src/isma/{__init__.py, types.py, romanize.py, audio.py, aligner.py, cli.py}`
 - `tests/{conftest.py, test_romanize.py, test_audio.py, test_align_e2e.py}`
 - `pyproject.toml`, `uv.lock` (after first `uv sync`)
 - `.gitignore`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`
@@ -277,11 +277,11 @@ floor honest; a matrix can be added later if needed.
 
 | Old | New |
 |---|---|
-| `align.py:_romanize` | `forcealign/romanize.py:romanize` (public) |
-| `align.py:_load_audio` | `forcealign/audio.py:load_mono` (public) |
-| `align.py:WordTiming` | `forcealign/types.py:WordTiming` (`frozen=True`) |
-| `align.py:align_words` | `forcealign/aligner.py:align_words` (signature unchanged) |
-| `align.py:_cli` | `forcealign/cli.py:main` (public for entry point) |
+| `align.py:_romanize` | `isma/romanize.py:romanize` (public) |
+| `align.py:_load_audio` | `isma/audio.py:load_mono` (public) |
+| `align.py:WordTiming` | `isma/types.py:WordTiming` (`frozen=True`) |
+| `align.py:align_words` | `isma/aligner.py:align_words` (signature unchanged) |
+| `align.py:_cli` | `isma/cli.py:main` (public for entry point) |
 
 ### Deleted
 
@@ -289,11 +289,11 @@ floor honest; a matrix can be added later if needed.
 
 ### User-visible changes
 
-- CLI invocation: `python align.py <args>` becomes `uv run forcealign <args>`
-  (or `forcealign <args>` when installed).
+- CLI invocation: `python align.py <args>` becomes `uv run isma <args>`
+  (or `isma <args>` when installed).
 - Library import: `from align import align_words` becomes
-  `from forcealign import align_words`.
-- Public API gains `forcealign.romanize` and `forcealign.audio.load_mono`.
+  `from isma import align_words`.
+- Public API gains `isma.romanize` and `isma.audio.load_mono`.
 
 ## Open risks and notes
 
@@ -314,7 +314,7 @@ Sketch:
 
 1. `git init` + `.gitignore`.
 2. Scaffold `pyproject.toml`, run `uv sync`, verify env builds.
-3. Move code into `src/forcealign/...`, delete `align.py`, smoke-test the CLI.
+3. Move code into `src/isma/...`, delete `align.py`, smoke-test the CLI.
 4. Write fast tests, get them green.
 5. Write slow test, mark it, verify locally.
 6. Add ruff + ty config, fix any findings.

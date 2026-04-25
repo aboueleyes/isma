@@ -1,10 +1,10 @@
-# Modularize forcealign + add uv/ruff/ty/pytest tooling - Implementation Plan
+# Modularize isma + add uv/ruff/ty/pytest tooling - Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Convert the single-file `align.py` into a properly packaged `forcealign` library under `src/`, with uv + ruff + ty + pytest + pre-commit + GitHub Actions.
+**Goal:** Convert the single-file `align.py` into a properly packaged `isma` library under `src/`, with uv + ruff + ty + pytest + pre-commit + GitHub Actions.
 
-**Architecture:** Five focused modules under `src/forcealign/` (`types`, `romanize`, `audio`, `aligner`, `cli`), each unit-testable in isolation. Public API is re-exported through `__init__.py`. Tests are tiered: fast unit tests run on every push, slow end-to-end tests gated behind `@pytest.mark.slow` and run manually in CI.
+**Architecture:** Five focused modules under `src/isma/` (`types`, `romanize`, `audio`, `aligner`, `cli`), each unit-testable in isolation. Public API is re-exported through `__init__.py`. Tests are tiered: fast unit tests run on every push, slow end-to-end tests gated behind `@pytest.mark.slow` and run manually in CI.
 
 **Tech Stack:** Python 3.11+, uv (env + lock), hatchling (build), ruff (lint + format), ty (type-check), pytest, pre-commit, GitHub Actions, torch + torchaudio + torchcodec (existing), uroman (existing).
 
@@ -20,12 +20,12 @@
 | `pyproject.toml` | Created | Project metadata, dependencies, scripts, tool config (ruff, ty, pytest). |
 | `uv.lock` | Generated | Reproducible install lock. Committed. |
 | `README.md` | Created | Minimal usage + pointer to `CLAUDE.md`. |
-| `src/forcealign/__init__.py` | Created | Re-exports `align_words`, `WordTiming`. |
-| `src/forcealign/types.py` | Created | `WordTiming` frozen dataclass. |
-| `src/forcealign/romanize.py` | Created | `romanize(words)` via uroman, cached. |
-| `src/forcealign/audio.py` | Created | `load_mono(path, target_sr)` via torchaudio. |
-| `src/forcealign/aligner.py` | Created | `align_words(...)` orchestration over MMS_FA. |
-| `src/forcealign/cli.py` | Created | `main()` argparse entry point. |
+| `src/isma/__init__.py` | Created | Re-exports `align_words`, `WordTiming`. |
+| `src/isma/types.py` | Created | `WordTiming` frozen dataclass. |
+| `src/isma/romanize.py` | Created | `romanize(words)` via uroman, cached. |
+| `src/isma/audio.py` | Created | `load_mono(path, target_sr)` via torchaudio. |
+| `src/isma/aligner.py` | Created | `align_words(...)` orchestration over MMS_FA. |
+| `src/isma/cli.py` | Created | `main()` argparse entry point. |
 | `tests/conftest.py` | Created | `tmp_wav` fixture using stdlib `wave`. |
 | `tests/test_romanize.py` | Created | Fast unit tests for romanize. |
 | `tests/test_audio.py` | Created | Fast unit tests for load_mono. |
@@ -33,7 +33,7 @@
 | `tests/test_cli.py` | Created | CLI smoke test (subprocess, no model download). |
 | `.pre-commit-config.yaml` | Created | ruff, ty, pytest hooks. |
 | `.github/workflows/ci.yml` | Created | Fast job (push/PR) + slow job (workflow_dispatch). |
-| `align.py` | Deleted | Replaced by `src/forcealign/`. |
+| `align.py` | Deleted | Replaced by `src/isma/`. |
 
 ---
 
@@ -45,11 +45,11 @@
 - [ ] **Step 1: Initialize git repository**
 
 ```bash
-cd /Users/ibrahimabouelenein/personal/forcealign
+cd /Users/ibrahimabouelenein/personal/isma
 git init
 ```
 
-Expected: `Initialized empty Git repository in .../forcealign/.git/`
+Expected: `Initialized empty Git repository in .../isma/.git/`
 
 - [ ] **Step 2: Write .gitignore**
 
@@ -90,7 +90,7 @@ Expected: a commit containing `align.py`, `CLAUDE.md`, the design + plan docs, a
 
 **Files:**
 - Create: `pyproject.toml`
-- Create: `src/forcealign/__init__.py` (empty placeholder)
+- Create: `src/isma/__init__.py` (empty placeholder)
 
 - [ ] **Step 1: Verify uv is installed**
 
@@ -101,10 +101,10 @@ Expected: a version string. If not installed, install via the official method (`
 - [ ] **Step 2: Create empty package directory so hatchling can build it**
 
 ```bash
-mkdir -p src/forcealign
+mkdir -p src/isma
 ```
 
-Create `src/forcealign/__init__.py` as an empty file (it will be filled in Task 9).
+Create `src/isma/__init__.py` as an empty file (it will be filled in Task 9).
 
 - [ ] **Step 3: Write pyproject.toml**
 
@@ -112,7 +112,7 @@ Create `pyproject.toml`:
 
 ```toml
 [project]
-name = 'forcealign'
+name = 'isma'
 version = '0.1.0'
 description = 'Forced alignment of text to audio (1100+ languages via MMS_FA + uroman).'
 readme = 'README.md'
@@ -126,14 +126,14 @@ dependencies = [
 ]
 
 [project.scripts]
-forcealign = 'forcealign.cli:main'
+isma = 'isma.cli:main'
 
 [build-system]
 requires = ['hatchling']
 build-backend = 'hatchling.build'
 
 [tool.hatch.build.targets.wheel]
-packages = ['src/forcealign']
+packages = ['src/isma']
 
 [dependency-groups]
 dev = [
@@ -169,7 +169,7 @@ Note: README.md does not exist yet but `readme = 'README.md'` is referenced. Cre
 Create `README.md`:
 
 ```markdown
-# forcealign
+# isma
 
 Forced alignment of text to audio. See `CLAUDE.md` for design notes.
 ```
@@ -191,7 +191,7 @@ Expected: prints `ok`.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add pyproject.toml uv.lock src/forcealign/__init__.py README.md
+git add pyproject.toml uv.lock src/isma/__init__.py README.md
 git commit -m "chore: scaffold pyproject.toml + uv environment"
 ```
 
@@ -201,7 +201,7 @@ git commit -m "chore: scaffold pyproject.toml + uv environment"
 
 **Files:**
 - Create: `tests/test_types.py`
-- Create: `src/forcealign/types.py`
+- Create: `src/isma/types.py`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -210,7 +210,7 @@ Create `tests/test_types.py`:
 ```python
 import pytest
 
-from forcealign.types import WordTiming
+from isma.types import WordTiming
 
 
 def test_wordtiming_fields():
@@ -231,11 +231,11 @@ def test_wordtiming_is_frozen():
 
 Run: `uv run pytest tests/test_types.py -v`
 
-Expected: FAIL with `ModuleNotFoundError: No module named 'forcealign.types'`.
+Expected: FAIL with `ModuleNotFoundError: No module named 'isma.types'`.
 
 - [ ] **Step 3: Implement types.py**
 
-Create `src/forcealign/types.py`:
+Create `src/isma/types.py`:
 
 ```python
 from dataclasses import dataclass
@@ -258,7 +258,7 @@ Expected: 2 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/forcealign/types.py tests/test_types.py
+git add src/isma/types.py tests/test_types.py
 git commit -m "feat(types): add WordTiming frozen dataclass"
 ```
 
@@ -268,14 +268,14 @@ git commit -m "feat(types): add WordTiming frozen dataclass"
 
 **Files:**
 - Create: `tests/test_romanize.py`
-- Create: `src/forcealign/romanize.py`
+- Create: `src/isma/romanize.py`
 
 - [ ] **Step 1: Write the failing test**
 
 Create `tests/test_romanize.py`:
 
 ```python
-from forcealign.romanize import romanize
+from isma.romanize import romanize
 
 
 def test_romanize_ascii_passthrough_lowercased():
@@ -308,11 +308,11 @@ def test_romanize_preserves_order_in_mixed_list():
 
 Run: `uv run pytest tests/test_romanize.py -v`
 
-Expected: FAIL with `ModuleNotFoundError: No module named 'forcealign.romanize'`.
+Expected: FAIL with `ModuleNotFoundError: No module named 'isma.romanize'`.
 
 - [ ] **Step 3: Implement romanize.py**
 
-Create `src/forcealign/romanize.py`:
+Create `src/isma/romanize.py`:
 
 ```python
 """Latin-script romanization so MMS_FA's character vocab applies.
@@ -346,7 +346,7 @@ Expected: 4 passed.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/forcealign/romanize.py tests/test_romanize.py
+git add src/isma/romanize.py tests/test_romanize.py
 git commit -m "feat(romanize): extract uroman wrapper as public module"
 ```
 
@@ -357,7 +357,7 @@ git commit -m "feat(romanize): extract uroman wrapper as public module"
 **Files:**
 - Create: `tests/conftest.py`
 - Create: `tests/test_audio.py`
-- Create: `src/forcealign/audio.py`
+- Create: `src/isma/audio.py`
 
 - [ ] **Step 1: Write the conftest.py with tmp_wav fixture**
 
@@ -405,7 +405,7 @@ def tmp_wav(tmp_path: Path) -> Callable[..., Path]:
 Create `tests/test_audio.py`:
 
 ```python
-from forcealign.audio import load_mono
+from isma.audio import load_mono
 
 
 def test_mono_input_shape_preserved(tmp_wav):
@@ -434,11 +434,11 @@ def test_resampling_changes_sample_count(tmp_wav):
 
 Run: `uv run pytest tests/test_audio.py -v`
 
-Expected: FAIL with `ModuleNotFoundError: No module named 'forcealign.audio'`.
+Expected: FAIL with `ModuleNotFoundError: No module named 'isma.audio'`.
 
 - [ ] **Step 4: Implement audio.py**
 
-Create `src/forcealign/audio.py`:
+Create `src/isma/audio.py`:
 
 ```python
 """Audio loading: resample to target SR, mix down to mono."""
@@ -471,7 +471,7 @@ If `torchaudio.load` fails on the stdlib-`wave`-written file (some torchaudio ba
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/forcealign/audio.py tests/conftest.py tests/test_audio.py
+git add src/isma/audio.py tests/conftest.py tests/test_audio.py
 git commit -m "feat(audio): extract load_mono as public module"
 ```
 
@@ -481,7 +481,7 @@ git commit -m "feat(audio): extract load_mono as public module"
 
 **Files:**
 - Create: `tests/test_align_e2e.py`
-- Create: `src/forcealign/aligner.py`
+- Create: `src/isma/aligner.py`
 
 Note: `align_words` is hard to TDD without an actual model run. We use the existing `align.py` as a known-good reference, port its body, and validate via a slow end-to-end test that asserts structural invariants.
 
@@ -492,8 +492,8 @@ Create `tests/test_align_e2e.py`:
 ```python
 import pytest
 
-from forcealign import align_words
-from forcealign.types import WordTiming
+from isma import align_words
+from isma.types import WordTiming
 
 
 @pytest.mark.slow
@@ -536,7 +536,7 @@ Expected: 2 deselected (because of `addopts = "-m 'not slow'"`).
 
 - [ ] **Step 3: Implement aligner.py**
 
-Create `src/forcealign/aligner.py`:
+Create `src/isma/aligner.py`:
 
 ```python
 """Forced alignment over MMS_FA: map words to per-word audio timings."""
@@ -617,14 +617,14 @@ def align_words(
 
 - [ ] **Step 4: Verify the module imports cleanly**
 
-Run: `uv run python -c "from forcealign.aligner import align_words; print('ok')"`
+Run: `uv run python -c "from isma.aligner import align_words; print('ok')"`
 
 Expected: prints `ok`.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/forcealign/aligner.py tests/test_align_e2e.py
+git add src/isma/aligner.py tests/test_align_e2e.py
 git commit -m "feat(aligner): extract align_words orchestrator"
 ```
 
@@ -633,11 +633,11 @@ git commit -m "feat(aligner): extract align_words orchestrator"
 ## Task 7: Wire up __init__.py public API
 
 **Files:**
-- Modify: `src/forcealign/__init__.py`
+- Modify: `src/isma/__init__.py`
 
 - [ ] **Step 1: Add re-exports**
 
-Replace `src/forcealign/__init__.py` contents with:
+Replace `src/isma/__init__.py` contents with:
 
 ```python
 from .aligner import align_words
@@ -648,14 +648,14 @@ __all__ = ['align_words', 'WordTiming']
 
 - [ ] **Step 2: Verify import**
 
-Run: `uv run python -c "from forcealign import align_words, WordTiming; print(align_words, WordTiming)"`
+Run: `uv run python -c "from isma import align_words, WordTiming; print(align_words, WordTiming)"`
 
 Expected: prints two qualified names without error.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add src/forcealign/__init__.py
+git add src/isma/__init__.py
 git commit -m "feat: expose align_words and WordTiming as public API"
 ```
 
@@ -665,7 +665,7 @@ git commit -m "feat: expose align_words and WordTiming as public API"
 
 **Files:**
 - Create: `tests/test_cli.py`
-- Create: `src/forcealign/cli.py`
+- Create: `src/isma/cli.py`
 
 - [ ] **Step 1: Write the failing CLI test**
 
@@ -683,7 +683,7 @@ import sys
 
 def test_cli_help_exits_zero():
     result = subprocess.run(
-        [sys.executable, '-m', 'forcealign.cli', '--help'],
+        [sys.executable, '-m', 'isma.cli', '--help'],
         capture_output=True,
         text=True,
     )
@@ -694,7 +694,7 @@ def test_cli_help_exits_zero():
 
 def test_cli_console_script_help_exits_zero():
     result = subprocess.run(
-        ['forcealign', '--help'],
+        ['isma', '--help'],
         capture_output=True,
         text=True,
     )
@@ -710,7 +710,7 @@ Expected: FAIL (the module / console script don't exist yet).
 
 - [ ] **Step 3: Implement cli.py**
 
-Create `src/forcealign/cli.py`:
+Create `src/isma/cli.py`:
 
 ```python
 """Command-line entry point: align text to audio, emit JSON."""
@@ -768,7 +768,7 @@ if __name__ == '__main__':
 
 Run: `uv sync`
 
-Expected: uv reinstalls the project so the `forcealign` console script is on the path.
+Expected: uv reinstalls the project so the `isma` console script is on the path.
 
 - [ ] **Step 5: Run the CLI test**
 
@@ -779,8 +779,8 @@ Expected: 2 passed.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/forcealign/cli.py tests/test_cli.py
-git commit -m "feat(cli): add forcealign console entry point"
+git add src/isma/cli.py tests/test_cli.py
+git commit -m "feat(cli): add isma console entry point"
 ```
 
 ---
@@ -792,7 +792,7 @@ git commit -m "feat(cli): add forcealign console entry point"
 
 - [ ] **Step 1: Verify the new package matches the old behavior at the import boundary**
 
-Run: `uv run python -c "from forcealign import align_words, WordTiming; print('public API ok')"`
+Run: `uv run python -c "from isma import align_words, WordTiming; print('public API ok')"`
 
 Expected: prints `public API ok`.
 
@@ -817,7 +817,7 @@ Expected: prints `no references`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git commit -m "refactor: remove align.py (replaced by src/forcealign/)"
+git commit -m "refactor: remove align.py (replaced by src/isma/)"
 ```
 
 ---
@@ -865,10 +865,10 @@ First check what changed:
 git status --short
 ```
 
-Then stage the specific files that the formatter touched (typically `src/forcealign/*.py` and `tests/*.py`). Example:
+Then stage the specific files that the formatter touched (typically `src/isma/*.py` and `tests/*.py`). Example:
 
 ```bash
-git add src/forcealign/types.py src/forcealign/romanize.py src/forcealign/audio.py src/forcealign/aligner.py src/forcealign/cli.py src/forcealign/__init__.py tests/conftest.py tests/test_types.py tests/test_romanize.py tests/test_audio.py tests/test_align_e2e.py tests/test_cli.py
+git add src/isma/types.py src/isma/romanize.py src/isma/audio.py src/isma/aligner.py src/isma/cli.py src/isma/__init__.py tests/conftest.py tests/test_types.py tests/test_romanize.py tests/test_audio.py tests/test_align_e2e.py tests/test_cli.py
 git commit -m "style: apply ruff lint + format"
 ```
 
@@ -1078,7 +1078,7 @@ git commit -m "chore: add GitHub Actions CI (fast + slow workflow_dispatch)"
 Replace `README.md` contents with the following (note: the literal file content is the markdown between the four-backtick fences below; copy it verbatim):
 
 ````markdown
-# forcealign
+# isma
 
 Forced alignment of text to audio. Given a list of words and an audio file,
 returns per-word `[start, end, score]` timestamps. Works for any language
@@ -1095,7 +1095,7 @@ uv sync
 ## CLI
 
 ```bash
-uv run forcealign <audio> <words.txt> [--intro 'first three words']
+uv run isma <audio> <words.txt> [--intro 'first three words']
 ```
 
 `words.txt` is one word per line. Output is JSON to stdout (or `--out FILE`).
@@ -1103,7 +1103,7 @@ uv run forcealign <audio> <words.txt> [--intro 'first three words']
 ## Library
 
 ```python
-from forcealign import align_words
+from isma import align_words
 
 timings = align_words('recitation.mp3', ['الحارث', 'بن', 'همام'])
 # -> [WordTiming(word='الحارث', start=0.42, end=0.61, score=0.93), ...]
@@ -1159,7 +1159,7 @@ If you have an audio file and a words file handy:
 
 ```bash
 echo -e "hello\nworld" > /tmp/words.txt
-uv run forcealign /path/to/audio.wav /tmp/words.txt
+uv run isma /path/to/audio.wav /tmp/words.txt
 ```
 
 Expected: prints JSON with two timings.

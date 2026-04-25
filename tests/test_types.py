@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from forcealign.types import WordTiming
+from isma.types import WordTiming
 
 
 def test_wordtiming_fields():

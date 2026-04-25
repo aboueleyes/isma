@@ -1,5 +1,5 @@
 [project]
-name = 'forcealign'
+name = 'isma'
 version = '0.1.0'
 description = 'Forced alignment of text to audio (1100+ languages via MMS_FA + uroman).'
 readme = 'README.md'
@@ -13,14 +13,14 @@ dependencies = [
 ]
 
 [project.scripts]
-forcealign = 'forcealign.cli:main'
+isma = 'isma.cli:main'
 
 [build-system]
 requires = ['hatchling']
 build-backend = 'hatchling.build'
 
 [tool.hatch.build.targets.wheel]
-packages = ['src/forcealign']
+packages = ['src/isma']
 
 [dependency-groups]
 dev = [

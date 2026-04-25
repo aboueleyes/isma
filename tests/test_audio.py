@@ -1,4 +1,4 @@
-from forcealign.audio import load_mono
+from isma.audio import load_mono
 
 
 def test_mono_input_shape_preserved(tmp_wav):

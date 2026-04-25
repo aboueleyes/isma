@@ -1,12 +1,12 @@
-# forcealign
+# isma
 
-Force-align known text to audio. You give it the words and the recording; it
+`isma` (اسمع, "listen!"). Force-align known text to audio. You give it the words and the recording; it
 returns a per-word `(start, end, score)` for every word. 100% match rate by
 construction. Works for any language [uroman](https://pypi.org/project/uroman/)
 covers (1100+).
 
 ```python
-from forcealign import align_words
+from isma import align_words
 
 timings = align_words('recitation.mp3', ['الحارث', 'بن', 'همام'])
 # -> [WordTiming(word='الحارث', start=0.42, end=0.61, score=0.93), ...]
@@ -82,7 +82,7 @@ downloads the MMS_FA checkpoint (~1 GB) into the torch hub cache.
 ## CLI
 
 ```bash
-uv run forcealign <audio> <words.txt> [--intro 'first three words'] [--out timings.json] [--device cpu|cuda]
+uv run isma <audio> <words.txt> [--intro 'first three words'] [--out timings.json] [--device cpu|cuda]
 ```
 
 `words.txt` is one word per line. Output is JSON to stdout (or `--out FILE`):
@@ -99,7 +99,7 @@ uv run forcealign <audio> <words.txt> [--intro 'first three words'] [--out timin
 ## Library
 
 ```python
-from forcealign import align_words, WordTiming
+from isma import align_words, WordTiming
 
 timings: list[WordTiming] = align_words(
     'recitation.mp3',
@@ -149,7 +149,7 @@ needs (SRT formatting, ffmpeg cuts, DB rows, JS event handlers).
 ### Subtitles (.srt) from a transcript
 
 ```python
-from forcealign import align_words
+from isma import align_words
 
 words = open('transcript.txt').read().split()
 timings = align_words('audio.mp3', words)
@@ -175,7 +175,7 @@ Server side, generate a `timings.json` once:
 
 ```python
 import json
-from forcealign import align_words
+from isma import align_words
 
 words = extract_words_from_html('page.html')   # your job
 intro = extract_intro_words('page.html')       # optional
@@ -204,7 +204,7 @@ audio.ontimeupdate = () => {
 
 ```python
 import subprocess
-from forcealign import align_words
+from isma import align_words
 
 words = open('verified.txt').read().split()
 timings = align_words('long.wav', words)
@@ -226,7 +226,7 @@ with open('metadata.csv', 'w') as meta:
 ### Pronunciation comparison
 
 ```python
-from forcealign import align_words
+from isma import align_words
 
 words = open('script.txt').read().split()
 ref = align_words('reference.wav', words)
@@ -242,7 +242,7 @@ for r, l in zip(ref, learner):
 
 ```python
 import subprocess
-from forcealign import align_words
+from isma import align_words
 
 words = open('transcript.txt').read().split()
 timings = align_words('podcast.wav', words)

@@ -9,7 +9,7 @@ import sys
 
 def test_cli_help_exits_zero():
     result = subprocess.run(
-        [sys.executable, '-m', 'forcealign.cli', '--help'],
+        [sys.executable, '-m', 'isma.cli', '--help'],
         capture_output=True,
         text=True,
     )
@@ -20,7 +20,7 @@ def test_cli_help_exits_zero():
 
 def test_cli_console_script_help_exits_zero():
     result = subprocess.run(
-        ['forcealign', '--help'],
+        ['isma', '--help'],
         capture_output=True,
         text=True,
     )

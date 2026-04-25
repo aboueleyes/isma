@@ -1,4 +1,4 @@
-from forcealign.romanize import romanize
+from isma.romanize import romanize
 
 
 def test_romanize_ascii_passthrough_lowercased():

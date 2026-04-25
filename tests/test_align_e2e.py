@@ -1,7 +1,7 @@
 import pytest
 
-from forcealign import align_words
-from forcealign.types import WordTiming
+from isma import align_words
+from isma.types import WordTiming
 
 
 @pytest.mark.slow
