@@ -45,7 +45,8 @@ def align_words(
             safe.append(w)
             keep.append(i)
 
-    waveform = load_mono(Path(audio_path), _bundle.sample_rate)
+    sample_rate = int(_bundle.sample_rate)
+    waveform = load_mono(Path(audio_path), sample_rate)
     model = _bundle.get_model().to(device)
     tokenizer = _bundle.get_tokenizer()
     aligner = _bundle.get_aligner()
@@ -53,9 +54,9 @@ def align_words(
     with torch.inference_mode():
         emission, _ = model(waveform.to(device))
 
-    spans = aligner(emission[0], tokenizer(safe))
+    spans = aligner(emission[0], tokenizer(safe))  # ty: ignore[invalid-argument-type]
 
-    sec_per_frame = (waveform.size(1) / _bundle.sample_rate) / emission.size(1)
+    sec_per_frame = (waveform.size(1) / sample_rate) / emission.size(1)
 
     out: list[WordTiming] = [WordTiming(w, 0.0, 0.0, 0.0) for w in words]
     for k, full_idx in enumerate(keep):
